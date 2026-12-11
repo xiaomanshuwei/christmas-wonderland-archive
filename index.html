@@ -500,9 +500,12 @@ input[type=file]{display:none}.small{font-size:10px!important;color:#92a7c5!impo
 @media(max-width:600px){#photoFlightContent{gap:10px}#photoFlightDisplay{padding:6vh 4vw}#photoFlightDisplay img{max-width:92vw;max-height:68vh}#photoFlightDisplay .photo-flight-note{font-size:14px}}
 
 
-/* Release exporter control - added in a separate working copy only */
-#cwReleaseExportBtn{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10050;padding:10px 18px;border:1px solid rgba(239,211,151,.75);border-radius:24px;background:linear-gradient(135deg,#2c2418,#594322);color:#fff0c7;font:600 12px/1.2 sans-serif;letter-spacing:.08em;box-shadow:0 4px 22px #0008;cursor:pointer}
+/* Compact floating release control: stays out of the mobile toolbar. */
+#cwReleaseExportBtn{position:fixed;right:14px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:10050;width:48px;height:48px;padding:0;border:1px solid rgba(239,211,151,.78);border-radius:50%;background:linear-gradient(135deg,#2c2418,#594322);color:#fff0c7;font:600 21px/1 sans-serif;box-shadow:0 4px 22px #0008;cursor:pointer;display:grid;place-items:center;transition:width .22s ease,border-radius .22s ease,background .22s ease}
 #cwReleaseExportBtn:hover{filter:brightness(1.18)}
+#cwReleaseExportBtn.expanded{width:auto;min-width:174px;height:44px;padding:0 16px;border-radius:24px;font:600 12px/1.2 sans-serif;letter-spacing:.06em}
+#cwReleaseExportBtn:disabled{opacity:.72;cursor:wait}
+@media(max-width:600px){#cwReleaseExportBtn{right:12px;bottom:calc(94px + env(safe-area-inset-bottom));width:44px;height:44px}#cwReleaseExportBtn.expanded{min-width:164px;height:42px}}
 
 </style>
 </head>
@@ -1637,7 +1640,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 // downloads a standalone HTML release. It never contacts GitHub or uploads data.
 (()=>{
  const btn=document.createElement('button');
- btn.id='cwReleaseExportBtn';btn.type='button';btn.textContent='封存並匯出發布版本';
+ btn.id='cwReleaseExportBtn';btn.type='button';btn.textContent='⇧';btn.setAttribute('aria-label','展開封存工具');btn.title='封存工具';
  document.body.appendChild(btn);
  const openDb=()=>new Promise((resolve,reject)=>{
   const req=indexedDB.open('ChristmasWonderlandLocal',1);
@@ -1652,6 +1655,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
  };
  const safeJson=value=>JSON.stringify(value).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
  btn.addEventListener('click',async()=>{
+  if(!btn.classList.contains('expanded')){btn.classList.add('expanded');btn.textContent='封存並匯出發布版本';btn.setAttribute('aria-label','封存並匯出發布版本');return;}
   if(!confirm('將目前聖誕樹、照片與紀念文字封存成獨立發布版？原始工作資料不會被刪除或修改。'))return;
   const old=btn.textContent;btn.disabled=true;btn.textContent='正在封存照片…';
   try{
